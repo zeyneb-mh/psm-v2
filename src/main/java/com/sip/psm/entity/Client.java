@@ -1,6 +1,7 @@
 package com.sip.psm.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
@@ -26,7 +27,27 @@ public class Client {
     @OneToMany(mappedBy = "client", cascade = CascadeType.REMOVE)
     private List<Projet> projets = new ArrayList<>();
 
+    // Logo : metadonnees dans la table clients, octets dans stored_files (charge a la demande)
+    private String logoNom;
+    private String logoType;
+
+    @JsonIgnore
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "logo_file_id")
+    private StoredFile logoFile;
+
     public Client() {}
+
+    /** Expose au front : "ce client a-t-il un logo ?" */
+    @JsonProperty("hasLogo")
+    public boolean hasLogo() { return logoNom != null; }
+
+    public String getLogoNom() { return logoNom; }
+    public void setLogoNom(String logoNom) { this.logoNom = logoNom; }
+    public String getLogoType() { return logoType; }
+    public void setLogoType(String logoType) { this.logoType = logoType; }
+    public StoredFile getLogoFile() { return logoFile; }
+    public void setLogoFile(StoredFile logoFile) { this.logoFile = logoFile; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
